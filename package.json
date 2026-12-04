@@ -1,0 +1,56 @@
+{
+  "name": "chess-brains",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline chess app with locally learning neural networks",
+  "author": "Chess Brains",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "test": "node --test",
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable --x64"
+  },
+  "build": {
+    "appId": "local.chessbrains.app",
+    "productName": "Chess Brains",
+    "asar": true,
+    "files": [
+      "app.js",
+      "chess.js",
+      "engine.js",
+      "engine-worker.js",
+      "index.html",
+      "learning.js",
+      "network.js",
+      "package.json",
+      "stats.js",
+      "styles.css",
+      "electron/main.cjs"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "Chess-Brains-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8",
+    "tar": "^8.0.2"
+  },
+  "allowScripts": {
+    "electron@45.6.1": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101714" />
+    <meta
+      name="description"
+      content="An offline chess board where two neural networks learn through self-play."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    />
+    <title>Chess Brains — learn by playing</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Chess Brains home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span>CHESS<span class="brand-light">BRAINS</span></span>
+        </a>
+        <div class="local-badge"><span></span> LOCAL · OFFLINE</div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div>
+            <p class="eyebrow">A little intelligence, one move at a time</p>
+            <h1>Let them <span>figure it out.</span></h1>
+            <p class="intro-copy">
+              Two neural networks. No opening books. No borrowed expertise.
+              Just chess, self-play, and learning from every game.
+            </p>
+          </div>
+          <div class="games-counter">
+            <span class="counter-icon" aria-hidden="true">↗</span>
+            <span><strong id="games-played">0</strong><small>GAMES LEARNED</small></span>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="Chess game">
+          <div class="board-column">
+            <div class="board-heading">
+              <span class="status-indicator" id="status-indicator"></span>
+              <span id="game-status" aria-live="polite">White to move</span>
+              <span class="turn-badge" id="turn-badge">WHITE</span>
+            </div>
+            <div class="board-frame">
+              <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+            </div>
+            <div class="board-footer">
+              <span><span class="legend-dot light"></span> White</span>
+              <span><span class="legend-dot dark"></span> Black</span>
+              <span class="board-note">STANDARD STARTING POSITION</span>
+            </div>
+          </div>
+
+          <aside class="control-panel">
+            <div class="panel-section mode-section">
+              <p class="section-label">PLAY MODE</p>
+              <div class="mode-switch" role="group" aria-label="Choose play mode">
+                <button class="mode-button active" id="human-mode">Play a brain</button>
+                <button class="mode-button" id="selfplay-mode">Brain vs brain</button>
+              </div>
+              <div id="human-options">
+                <p class="sub-label">YOUR COLOR</p>
+                <div class="color-switch" role="group" aria-label="Choose your color">
+                  <button class="color-button active" data-color="w">
+                    <span class="mini-piece white-piece">♔</span> White
+                  </button>
+                  <button class="color-button" data-color="b">
+                    <span class="mini-piece black-piece">♚</span> Black
+                  </button>
+                </div>
+              </div>
+              <button class="primary-button" id="start-button">
+                <span aria-hidden="true">▶</span>
+                <span id="start-label">New game</span>
+              </button>
+            </div>
+
+            <div class="panel-section speed-section">
+              <div class="section-row">
+                <p class="section-label">THINKING SPEED</p>
+                <span id="speed-description">Balanced</span>
+              </div>
+              <div class="speed-options" role="group" aria-label="Choose neural network speed">
+                <button class="speed-button" data-speed="0" aria-label="Speed 1">1</button>
+                <button class="speed-button" data-speed="1" aria-label="Speed 2">2</button>
+                <button class="speed-button" data-speed="2" aria-label="Speed 3">3</button>
+                <button class="speed-button" data-speed="3" aria-label="Speed 4">4</button>
+                <button class="speed-button max-speed active" data-speed="4" aria-label="Speed 5, maximum">5</button>
+              </div>
+              <div class="speed-ends"><span>TAKE YOUR TIME</span><span>FULL MAX SPEED</span></div>
+            </div>
+
+            <div class="panel-section brains-section">
+              <div class="section-row brains-heading">
+                <p class="section-label">THE BRAINS</p>
+                <span class="learning-dot"><i></i> LEARNING FROM SCRATCH</span>
+              </div>
+              <div class="brain-card">
+                <div class="brain-avatar brain-one">01</div>
+                <div class="brain-info"><strong>Brain 01</strong><small>Independent neural net</small></div>
+                <span class="brain-games" id="brain-one-games">0 games</span>
+              </div>
+              <div class="brain-card">
+                <div class="brain-avatar brain-two">02</div>
+                <div class="brain-info"><strong>Brain 02</strong><small>Independent neural net</small></div>
+                <span class="brain-games" id="brain-two-games">0 games</span>
+              </div>
+              <p class="brain-note">Random weights at the start. Only games played here shape what they learn.</p>
+            </div>
+
+            <div class="panel-section stats-section">
+              <div class="section-row stats-heading">
+                <p class="section-label">GAME STATS</p>
+                <span><strong id="stats-games">0</strong> TRACKED</span>
+              </div>
+              <div class="stats-summary">
+                <div><strong id="stats-selfplay">0</strong><small>SELF-PLAY</small></div>
+                <div><strong id="stats-human">0</strong><small>VS YOU</small></div>
+                <div><strong id="stats-draws">0</strong><small>DRAWS</small></div>
+              </div>
+              <div class="stats-brain">
+                <span class="stats-brain-name">Brain 01</span>
+                <span class="stats-record" id="brain-one-record">W 0 · D 0 · L 0</span>
+                <strong id="brain-one-rate">0% wins</strong>
+              </div>
+              <div class="stats-brain">
+                <span class="stats-brain-name">Brain 02</span>
+                <span class="stats-record" id="brain-two-record">W 0 · D 0 · L 0</span>
+                <strong id="brain-two-rate">0% wins</strong>
+              </div>
+              <p class="stats-note">Results are tracked from this version onward.</p>
+            </div>
+
+            <div class="panel-section move-section">
+              <div class="section-row">
+                <p class="section-label">MOVE HISTORY</p>
+                <button class="text-button" id="clear-button">RESET BOARD</button>
+              </div>
+              <ol class="move-list" id="move-list" aria-label="Move history">
+                <li class="empty-history">Your first move is waiting.</li>
+              </ol>
+            </div>
+
+            <button class="reset-brains" id="reset-brains">↻ &nbsp; Reset both brains to zero</button>
+            <p class="storage-status" id="storage-status" role="status"></p>
+          </aside>
+        </section>
+        <footer class="footer-note">
+          <span>Built to learn. Not built to cheat.</span>
+          <span>Everything stays on this device.</span>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
